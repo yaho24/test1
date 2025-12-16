@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 일상 매니저</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .date-selector {
+            margin: 20px 0;
+        }
+
+        .date-selector input {
+            padding: 10px 20px;
+            font-size: 1.1em;
+            border: 2px solid white;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+        }
+
+        .date-selector input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 5px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+        }
+
+        /* 투두리스트 스타일 */
+        .todo-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .todo-input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .todo-input-group button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .todo-input-group button:hover {
+            transform: scale(1.05);
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+
+        .todo-item:hover {
+            transform: translateX(5px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed span {
+            text-decoration: line-through;
+        }
+
+        .todo-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-item span {
+            flex: 1;
+            font-size: 1.1em;
+        }
+
+        .todo-item button {
+            padding: 5px 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        /* 스케줄 스타일 */
+        .schedule-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .schedule-input-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .schedule-input-group input[type="time"] {
+            width: 120px;
+        }
+
+        .schedule-input-group input[type="text"] {
+            flex: 1;
+        }
+
+        .schedule-list {
+            list-style: none;
+        }
+
+        .schedule-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .schedule-item .time {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .schedule-item .event {
+            flex: 1;
+            font-size: 1.1em;
+        }
+
+        .schedule-item button {
+            padding: 5px 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* 일기 스타일 */
+        .diary-textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .diary-save-btn {
+            margin-top: 10px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .diary-save-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .save-status {
+            display: inline-block;
+            margin-left: 10px;
+            color: #27ae60;
+            font-size: 0.9em;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        /* 빈 상태 메시지 */
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 나의 일상 매니저</h1>
+            <div class="date-selector">
+                <input type="date" id="dateInput">
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 투두리스트 섹션 -->
+            <div class="section">
+                <h2>✅ 투두리스트</h2>
+                <div class="todo-input-group">
+                    <input type="text" id="todoInput" placeholder="할 일을 입력하세요...">
+                    <button onclick="addTodo()">추가</button>
+                </div>
+                <ul class="todo-list" id="todoList"></ul>
+            </div>
+
+            <!-- 스케줄 섹션 -->
+            <div class="section">
+                <h2>⏰ 오늘의 스케줄</h2>
+                <div class="schedule-input-group">
+                    <input type="time" id="scheduleTime">
+                    <input type="text" id="scheduleEvent" placeholder="일정을 입력하세요...">
+                    <button onclick="addSchedule()">추가</button>
+                </div>
+                <ul class="schedule-list" id="scheduleList"></ul>
+            </div>
+
+            <!-- 일기 섹션 -->
+            <div class="section full-width">
+                <h2>📝 오늘의 일기</h2>
+                <textarea class="diary-textarea" id="diaryText" placeholder="오늘 하루는 어땠나요?"></textarea>
+                <br>
+                <button class="diary-save-btn" onclick="saveDiary()">저장</button>
+                <span class="save-status" id="saveStatus"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 현재 선택된 날짜
+        let currentDate = new Date().toISOString().split('T')[0];
+
+        // 페이지 로드 시 오늘 날짜로 설정
+        document.getElementById('dateInput').value = currentDate;
+
+        // 날짜 변경 이벤트
+        document.getElementById('dateInput').addEventListener('change', function() {
+            currentDate = this.value;
+            loadData();
+        });
+
+        // Enter 키로 투두 추가
+        document.getElementById('todoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // Enter 키로 스케줄 추가
+        document.getElementById('scheduleEvent').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addSchedule();
+            }
+        });
+
+        // 데이터 구조
+        function getDataKey(type) {
+            return `${type}_${currentDate}`;
+        }
+
+        // 투두리스트 추가
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const todos = getTodos();
+            todos.push({
+                id: Date.now(),
+                text: text,
+                completed: false
+            });
+
+            saveTodos(todos);
+            input.value = '';
+            renderTodos();
+        }
+
+        // 투두리스트 가져오기
+        function getTodos() {
+            const data = localStorage.getItem(getDataKey('todos'));
+            return data ? JSON.parse(data) : [];
+        }
+
+        // 투두리스트 저장
+        function saveTodos(todos) {
+            localStorage.setItem(getDataKey('todos'), JSON.stringify(todos));
+        }
+
+        // 투두리스트 렌더링
+        function renderTodos() {
+            const todos = getTodos();
+            const list = document.getElementById('todoList');
+
+            if (todos.length === 0) {
+                list.innerHTML = '<div class="empty-state">아직 할 일이 없습니다</div>';
+                return;
+            }
+
+            list.innerHTML = todos.map(todo => `
+                <li class="todo-item ${todo.completed ? 'completed' : ''}">
+                    <input type="checkbox" ${todo.completed ? 'checked' : ''}
+                           onchange="toggleTodo(${todo.id})">
+                    <span>${todo.text}</span>
+                    <button onclick="deleteTodo(${todo.id})">삭제</button>
+                </li>
+            `).join('');
+        }
+
+        // 투두 완료 토글
+        function toggleTodo(id) {
+            const todos = getTodos();
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos(todos);
+                renderTodos();
+            }
+        }
+
+        // 투두 삭제
+        function deleteTodo(id) {
+            const todos = getTodos().filter(t => t.id !== id);
+            saveTodos(todos);
+            renderTodos();
+        }
+
+        // 스케줄 추가
+        function addSchedule() {
+            const timeInput = document.getElementById('scheduleTime');
+            const eventInput = document.getElementById('scheduleEvent');
+            const time = timeInput.value;
+            const event = eventInput.value.trim();
+
+            if (!time || !event) {
+                alert('시간과 일정을 모두 입력해주세요!');
+                return;
+            }
+
+            const schedules = getSchedules();
+            schedules.push({
+                id: Date.now(),
+                time: time,
+                event: event
+            });
+
+            // 시간순으로 정렬
+            schedules.sort((a, b) => a.time.localeCompare(b.time));
+
+            saveSchedules(schedules);
+            timeInput.value = '';
+            eventInput.value = '';
+            renderSchedules();
+        }
+
+        // 스케줄 가져오기
+        function getSchedules() {
+            const data = localStorage.getItem(getDataKey('schedules'));
+            return data ? JSON.parse(data) : [];
+        }
+
+        // 스케줄 저장
+        function saveSchedules(schedules) {
+            localStorage.setItem(getDataKey('schedules'), JSON.stringify(schedules));
+        }
+
+        // 스케줄 렌더링
+        function renderSchedules() {
+            const schedules = getSchedules();
+            const list = document.getElementById('scheduleList');
+
+            if (schedules.length === 0) {
+                list.innerHTML = '<div class="empty-state">아직 일정이 없습니다</div>';
+                return;
+            }
+
+            list.innerHTML = schedules.map(schedule => `
+                <li class="schedule-item">
+                    <div class="time">${schedule.time}</div>
+                    <div class="event">${schedule.event}</div>
+                    <button onclick="deleteSchedule(${schedule.id})">삭제</button>
+                </li>
+            `).join('');
+        }
+
+        // 스케줄 삭제
+        function deleteSchedule(id) {
+            const schedules = getSchedules().filter(s => s.id !== id);
+            saveSchedules(schedules);
+            renderSchedules();
+        }
+
+        // 일기 저장
+        function saveDiary() {
+            const text = document.getElementById('diaryText').value;
+            localStorage.setItem(getDataKey('diary'), text);
+
+            const status = document.getElementById('saveStatus');
+            status.textContent = '✓ 저장되었습니다!';
+            setTimeout(() => {
+                status.textContent = '';
+            }, 2000);
+        }
+
+        // 일기 불러오기
+        function loadDiary() {
+            const text = localStorage.getItem(getDataKey('diary')) || '';
+            document.getElementById('diaryText').value = text;
+        }
+
+        // 모든 데이터 로드
+        function loadData() {
+            renderTodos();
+            renderSchedules();
+            loadDiary();
+        }
+
+        // 자동 저장 (일기)
+        let diaryTimeout;
+        document.getElementById('diaryText').addEventListener('input', function() {
+            clearTimeout(diaryTimeout);
+            diaryTimeout = setTimeout(() => {
+                saveDiary();
+            }, 1000);
+        });
+
+        // 초기 로드
+        loadData();
+    </script>
+</body>
+</html>
